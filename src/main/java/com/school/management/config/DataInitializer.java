@@ -4,6 +4,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 import com.school.management.domain.user.Role;
 import com.school.management.entity.UserEntity;
@@ -18,6 +19,10 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
+    @Value("${app.support.email:support@schooldesk.com}")
+    private String supportEmail;
+    @Value("${app.support.password:Support@SchoolDesk2026!}")
+    private String supportPassword;
 
     @Override
     public void run(String... args) {
@@ -25,7 +30,7 @@ public class DataInitializer implements CommandLineRunner {
             // Update check constraint to support all enum roles including DRIVER
             jdbcTemplate.execute("ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check");
             jdbcTemplate.execute("ALTER TABLE users ADD CONSTRAINT users_role_check " +
-                    "CHECK (role IN ('MASTER_ADMIN', 'ADMIN', 'SUPER_ADMIN', 'PRINCIPAL', 'TEACHER', 'STUDENT', 'PARENT', 'STAFF', 'ACCOUNTANT', 'LIBRARIAN', 'DRIVER'))");
+                    "CHECK (role IN ('MASTER_ADMIN', 'ADMIN', 'SUPER_ADMIN', 'SUPPORT', 'PRINCIPAL', 'TEACHER', 'STUDENT', 'PARENT', 'STAFF', 'ACCOUNTANT', 'LIBRARIAN', 'DRIVER'))");
 
             jdbcTemplate.execute("ALTER TABLE teachers ADD COLUMN IF NOT EXISTS department_id BIGINT");
             jdbcTemplate.execute("ALTER TABLE teachers ADD COLUMN IF NOT EXISTS designation_id BIGINT");
@@ -48,6 +53,7 @@ public class DataInitializer implements CommandLineRunner {
         // MASTER_ADMIN has full access to the admin APIs in SecurityConfig.
         initializeAccount("admin@schooldesk.com", "schooldesk@1998", "Super Admin", Role.MASTER_ADMIN);
         initializeAccount("admin@school.com", "admin123", "Admin", Role.ADMIN);
+        initializeAccount(supportEmail.trim().toLowerCase(java.util.Locale.ROOT), supportPassword, "SchoolDesk Support", Role.SUPPORT);
     }
 
     private void initializeAccount(String email, String password, String name, Role role) {

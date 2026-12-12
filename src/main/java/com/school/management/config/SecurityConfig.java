@@ -43,6 +43,16 @@ public class SecurityConfig {
                                 "/swagger-ui.html")
                         .permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/demos").permitAll()
+                        .requestMatchers("/api/support/**").hasAnyRole("SUPPORT", "MASTER_ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/api/profile/**").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/runtime-config", "/api/health").permitAll()
+                        // A support account manages sales enquiries, never school records.
+                        .requestMatchers((org.springframework.security.web.util.matcher.RequestMatcher) request -> {
+                            var authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                            return authentication != null && authentication.getAuthorities().stream()
+                                    .anyMatch(authority -> authority.getAuthority().equals("ROLE_SUPPORT"));
+                        }).denyAll()
                         .requestMatchers("/api/chat/ws").permitAll()
                         .requestMatchers("/api/chat/**").authenticated()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/runtime-config").permitAll()

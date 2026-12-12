@@ -4,6 +4,7 @@ public enum Role {
     MASTER_ADMIN,
     ADMIN,
     SUPER_ADMIN,
+    SUPPORT,
     PRINCIPAL,
     TEACHER,
     STUDENT,

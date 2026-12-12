@@ -221,7 +221,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private void syncUserRoleIfNeeded(UserEntity user) {
-        if (user == null || user.getRole() == Role.ADMIN || user.getRole() == Role.SUPER_ADMIN || user.getRole() == Role.MASTER_ADMIN) {
+        if (user == null || user.getRole() == Role.ADMIN || user.getRole() == Role.SUPER_ADMIN || user.getRole() == Role.MASTER_ADMIN || user.getRole() == Role.SUPPORT) {
             return;
         }
 
